@@ -12,9 +12,11 @@ Django settings for scnr project.
 from pathlib import Path
 import os
 
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 TEMPLATES_DIR = os.path.join(BASE_DIR, 'templates')
 STATIC_DIR = os.path.join(BASE_DIR, 'static')
 
@@ -82,6 +84,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'app.context_processors.role_context',
             ],
         },
     },
@@ -156,7 +159,7 @@ CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ORIGINS', '').split() if not DEBUG e
 
 # Auth
 LOGIN_URL = "login"
-LOGIN_REDIRECT_URL = "app:index"
+LOGIN_REDIRECT_URL = "app:role_redirect"
 LOGOUT_REDIRECT_URL = "login"
 
 # Default primary key field type

@@ -1,14 +1,189 @@
+import json
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum
-from django.shortcuts import render, redirect
+from django.db.models.functions import TruncMonth
+from django.shortcuts import get_object_or_404, render, redirect
+from django.utils import timezone
 
-from .models import Order, Product
+from django.db import connection
+from django.db.utils import OperationalError
+
+from .models import DailyRevenue, Order, Product, ShiftReport
+from .utils import is_cyberlounge, is_marketplace, require_cyberlounge, require_marketplace
+
 
 def root_redirect(request):
+    return redirect("app:role_redirect")
+
+
+@login_required
+def role_redirect(request):
+    """Redirect by role after login. Used as LOGIN_REDIRECT_URL."""
+    if is_cyberlounge(request.user):
+        return redirect("app:cyberlounge_dashboard")
+    if is_marketplace(request.user):
+        return redirect("app:products")
     return redirect("app:index")
+
+
+@require_cyberlounge
+def cyberlounge_dashboard(request):
+    """Revenue dashboard for Cyberlounge: uses shift reports (daily_revenue) when available, else Order."""
+    from datetime import timedelta
+    from datetime import date as date_type
+
+    use_shift_reports = _daily_revenue_table_exists()
+    today = timezone.now().date()
+
+    # Parse date range from GET; default last 30 days
+    try:
+        date_from = date_type.fromisoformat(request.GET["date_from"]) if request.GET.get("date_from") else today - timedelta(days=30)
+        date_to = date_type.fromisoformat(request.GET["date_to"]) if request.GET.get("date_to") else today
+    except (ValueError, KeyError):
+        date_from = today - timedelta(days=30)
+        date_to = today
+    if date_from > date_to:
+        date_from, date_to = date_to, date_from
+
+    if use_shift_reports:
+        qs = DailyRevenue.objects.filter(shift_date__gte=date_from, shift_date__lte=date_to)
+        ag = qs.aggregate(
+            total_cents=Sum("reported_total"),
+            pc_cents=Sum("pc_revenue"),
+            bar_cents=Sum("bar_revenue"),
+            ps_cents=Sum("ps_sessions_total"),
+        )
+        total_revenue_cents = ag["total_cents"] or 0
+        pc_total_cents = ag["pc_cents"] or 0
+        bar_total_cents = ag["bar_cents"] or 0
+        ps_total_cents = ag["ps_cents"] or 0
+        total_revenue = total_revenue_cents / 100
+        pc_total = pc_total_cents / 100
+        bar_total = bar_total_cents / 100
+        ps_total = ps_total_cents / 100
+        total_count = qs.count()
+        if total_revenue_cents > 0:
+            pc_pct = round(100 * pc_total_cents / total_revenue_cents, 1)
+            bar_pct = round(100 * bar_total_cents / total_revenue_cents, 1)
+            ps_pct = round(100 * ps_total_cents / total_revenue_cents, 1)
+        else:
+            pc_pct = bar_pct = ps_pct = 0
+        # Chart: by day in range
+        daily = (
+            qs.values("shift_date")
+            .annotate(pc=Sum("pc_revenue"), bar=Sum("bar_revenue"), ps=Sum("ps_sessions_total"))
+            .order_by("shift_date")
+        )
+        chart_labels = []
+        chart_pc = []
+        chart_bar = []
+        chart_ps = []
+        for row in daily:
+            chart_labels.append(row["shift_date"].strftime("%d %b") if row.get("shift_date") else "")
+            chart_pc.append((row.get("pc") or 0) / 100)
+            chart_bar.append((row.get("bar") or 0) / 100)
+            chart_ps.append((row.get("ps") or 0) / 100)
+    else:
+        date_from_naive = date_from
+        date_to_naive = date_to
+        qs_orders = Order.objects.filter(
+            inserted_at__date__gte=date_from_naive,
+            inserted_at__date__lte=date_to_naive,
+        )
+        total_revenue = float(qs_orders.aggregate(s=Sum("total"))["s"] or 0)
+        total_count = qs_orders.count()
+        pc_total = bar_total = ps_total = 0
+        pc_pct = bar_pct = ps_pct = 0
+        chart_labels = []
+        chart_pc = []
+        chart_bar = []
+        chart_ps = []
+
+    context = {
+        "date_from": date_from,
+        "date_to": date_to,
+        "total_revenue": total_revenue,
+        "total_count": total_count,
+        "use_shift_reports": use_shift_reports,
+        "pc_total": pc_total,
+        "bar_total": bar_total,
+        "ps_total": ps_total,
+        "pc_pct": pc_pct,
+        "bar_pct": bar_pct,
+        "ps_pct": ps_pct,
+        "chart_labels": json.dumps(chart_labels),
+        "chart_pc": json.dumps(chart_pc),
+        "chart_bar": json.dumps(chart_bar),
+        "chart_ps": json.dumps(chart_ps),
+    }
+    return render(request, "cyberlounge-dashboard.html", context)
+
+
+# Use daily_revenue table (same DB "scenery" - c322-cli imports) when it exists; else fall back to ShiftReport.
+def _daily_revenue_table_exists():
+    try:
+        with connection.cursor() as cursor:
+            if connection.vendor == "postgresql":
+                cursor.execute(
+                    "SELECT 1 FROM information_schema.tables WHERE table_name = %s",
+                    ["daily_revenue"],
+                )
+            else:
+                cursor.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='daily_revenue'"
+                )
+            return cursor.fetchone() is not None
+    except OperationalError:
+        return False
+
+
+@require_cyberlounge
+def shift_reports_list(request):
+    """List shift reports from c322 daily_revenue (or ShiftReport fallback)."""
+    show_notes = request.user.is_staff or request.user.is_superuser
+    use_daily_revenue = _daily_revenue_table_exists()
+    if use_daily_revenue:
+        reports = list(DailyRevenue.objects.all()[:1000])
+        context = {
+            "reports": reports,
+            "show_notes": show_notes,
+            "use_daily_revenue": True,
+        }
+    else:
+        reports = ShiftReport.objects.all()[:200]
+        context = {
+            "reports": reports,
+            "show_notes": show_notes,
+            "use_daily_revenue": False,
+        }
+    return render(request, "shift-reports-list.html", context)
+
+
+@require_cyberlounge
+def shift_report_detail(request, pk):
+    """Detail of a shift report (DailyRevenue or ShiftReport)."""
+    if _daily_revenue_table_exists():
+        report = get_object_or_404(DailyRevenue, pk=pk)
+        use_daily_revenue = True
+    else:
+        report = get_object_or_404(ShiftReport, pk=pk)
+        use_daily_revenue = False
+    show_notes = request.user.is_staff or request.user.is_superuser
+    context = {
+        "report": report,
+        "show_notes": show_notes,
+        "use_daily_revenue": use_daily_revenue,
+    }
+    return render(request, "shift-report-detail.html", context)
+
 
 @login_required
 def index(request):
+    """Default dashboard for staff / users without a role. Role users get redirected from role_redirect."""
+    if is_cyberlounge(request.user):
+        return redirect("app:cyberlounge_dashboard")
+    if is_marketplace(request.user):
+        return redirect("app:products")
     total_orders = Order.objects.count()
     pending_orders = Order.objects.filter(status="pending").count()
     total_revenue = Order.objects.aggregate(s=Sum("total"))["s"] or 0
@@ -24,9 +199,18 @@ def index(request):
 def accordions_collpase (request): 
     return render(request, 'accordions-collpase.html')
 
-@login_required
+@require_marketplace
 def add_product(request):
-    return render(request, "add-product.html")
+    """Create product (GET: form, POST: save and redirect)."""
+    from .forms import ProductForm
+    if request.method == "POST":
+        form = ProductForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("app:products")
+    else:
+        form = ProductForm()
+    return render(request, "add-product.html", {"form": form})
 
 def alerts (request): 
     return render(request, 'alerts.html')
@@ -418,11 +602,11 @@ def object_fit (request):
 def offcanvas (request): 
     return render(request, 'offcanvas.html')
 
-@login_required
+@require_marketplace
 def orders_details(request):
     return render(request, "orders-details.html")
 
-@login_required
+@require_marketplace
 def orders(request):
     total = Order.objects.count()
     pending = Order.objects.filter(status="pending").count()
@@ -451,11 +635,33 @@ def position (request):
 def pricing (request): 
     return render(request, 'pricing.html')
 
-@login_required
+@require_marketplace
+def product_edit(request, pk):
+    """Edit product (GET: form with instance, POST: update and redirect)."""
+    from .forms import ProductForm
+    product = get_object_or_404(Product, pk=pk)
+    if request.method == "POST":
+        form = ProductForm(request.POST, instance=product)
+        if form.is_valid():
+            form.save()
+            return redirect("app:products")
+    else:
+        form = ProductForm(instance=product)
+    return render(request, "product-edit.html", {"form": form, "product": product})
+
+
+@require_marketplace
+def product_detail(request, pk):
+    """Show single product (for link from products list)."""
+    product = get_object_or_404(Product, pk=pk)
+    return render(request, "product-detail.html", {"product": product})
+
+
+@require_marketplace
 def product_details(request):
     return render(request, "product-details.html")
 
-@login_required
+@require_marketplace
 def products(request):
     total = Product.objects.count()
     in_stock = Product.objects.filter(stock_quantity__gt=0).count()

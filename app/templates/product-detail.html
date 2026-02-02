@@ -1,0 +1,41 @@
+{% extends 'components/base.html' %}
+{% load static %}
+
+{% block content %}
+                    <div class="page-header-breadcrumb mb-3">
+                        <div class="d-flex align-center justify-content-between flex-wrap">
+                            <h1 class="page-title fw-medium fs-18 mb-0">{{ product.name }}</h1>
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="{% url 'app:products' %}">Products</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-8">
+                            <div class="card custom-card">
+                                <div class="card-header justify-content-between">
+                                    <div class="card-title">{{ product.name }}</div>
+                                    <a href="{% url 'app:product_edit' product.pk %}" class="btn btn-sm btn-primary">Edit</a>
+                                </div>
+                                <div class="card-body">
+                                    <dl class="row mb-0">
+                                        <dt class="col-sm-3">SKU</dt>
+                                        <dd class="col-sm-9">{{ product.sku }}</dd>
+                                        <dt class="col-sm-3">Price</dt>
+                                        <dd class="col-sm-9">₸{{ product.price|floatformat:0 }}</dd>
+                                        <dt class="col-sm-3">Stock</dt>
+                                        <dd class="col-sm-9">{{ product.stock_quantity }}</dd>
+                                        <dt class="col-sm-3">Status</dt>
+                                        <dd class="col-sm-9"><span class="badge bg-{% if product.active %}success{% else %}secondary{% endif %}-transparent">{% if product.active %}Active{% else %}Inactive{% endif %}</span></dd>
+                                        <dt class="col-sm-3">Category</dt>
+                                        <dd class="col-sm-9">{{ product.category.name|default:"—" }}</dd>
+                                        <dt class="col-sm-3">Description</dt>
+                                        <dd class="col-sm-9">{{ product.description|default:"—" }}</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}

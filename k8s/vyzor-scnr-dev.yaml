@@ -8,11 +8,11 @@ kind: ConfigMap
 metadata:
   name: vyzor-scnr-dev-config
 data:
-  DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
-  SECRET_KEY: "devonly_secret_key_at_least_50_chars_long_for_development_use"
+  DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/scenery"
+  SECRET_KEY: "0ciMcaD/f1g2PPqUpCbmbAZGB3gMd5rYq/64VLddYWZuDnhg8irCc5OHVSdcNdfp"
   ALLOWED_HOSTS: "localhost,127.0.0.1,zere.shop"
-  INTERNAL_API_KEY: "dev-internal-api-key"
   DELIVERY_AVAILABLE: "true"
+  CSRF_TRUSTED_ORIGINS: "https://zere.shop,http://zere.shop,http://localhost:8080,http://127.0.0.1:8080"
 ---
 apiVersion: v1
 kind: Pod
@@ -31,7 +31,7 @@ spec:
         - name: POSTGRES_PASSWORD
           value: postgres
         - name: POSTGRES_DB
-          value: vyzor_phoenix_dev
+          value: scenery
       ports:
         - containerPort: 5432
           hostPort: 5433
@@ -84,7 +84,7 @@ spec:
           protocol: TCP
       env:
         - name: DB_URL
-          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
+          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/scenery"
         - name: OPENAI_API_KEY
           valueFrom:
             secretKeyRef:
@@ -121,7 +121,7 @@ spec:
       command: ["scenery-bot"]
       env:
         - name: DB_URL
-          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
+          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/scenery"
         - name: OPENAI_API_KEY
           valueFrom:
             secretKeyRef:

@@ -2,7 +2,7 @@ from django.contrib import admin
 
 admin.site.site_header = "scnr Admin"
 admin.site.site_title = "scnr"
-from .models import Category, Order, OrderItem, Product
+from .models import Category, Order, OrderItem, Product, ShiftReport
 
 
 class OrderItemInline(admin.TabularInline):
@@ -42,3 +42,11 @@ class OrderItemAdmin(admin.ModelAdmin):
     list_filter = ["order"]
     search_fields = ["order__customer_name", "product__name"]
     autocomplete_fields = ["order", "product"]
+
+
+@admin.register(ShiftReport)
+class ShiftReportAdmin(admin.ModelAdmin):
+    list_display = ["id", "date", "shift_type", "revenue", "orders_count", "created_at"]
+    list_filter = ["shift_type", "date"]
+    search_fields = ["notes"]
+    readonly_fields = ["created_at", "updated_at"]

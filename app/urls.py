@@ -5,9 +5,15 @@ app_name = 'app'
 
 urlpatterns = [
     path('', views.root_redirect, name='root_redirect'),  # redirect from /
+    path('dashboard/', views.role_redirect, name='role_redirect'),
+    path('cyberlounge/', views.cyberlounge_dashboard, name='cyberlounge_dashboard'),
+    path('shift-reports/', views.shift_reports_list, name='shift_reports_list'),
+    path('shift-reports/<int:pk>/', views.shift_report_detail, name='shift_report_detail'),
     path('index', views.index, name='index'),
     path('accordions-collpase', views.accordions_collpase, name='accordions_collpase'),
     path('add-product', views.add_product, name='add_product'),
+    path('product/<int:pk>/', views.product_detail, name='product_detail'),
+    path('product/<int:pk>/edit/', views.product_edit, name='product_edit'),
     path('alerts', views.alerts, name='alerts'),
     path('apex-area-charts', views.apex_area_charts, name='apex_area_charts'),
     path('apex-bar-charts', views.apex_bar_charts, name='apex_bar_charts'),

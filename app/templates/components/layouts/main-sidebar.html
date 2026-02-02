@@ -23,9 +23,63 @@
 						</div>
 						<ul class="main-menu">
 							<!-- Start::slide__category -->
-							<li class="slide__category"><span class="category-name">Main</span></li>
+							<li class="slide__category"><span class="category-name">Главное</span></li>
 							<!-- End::slide__category -->
 
+							{% if is_sudo %}
+							<li class="slide">
+								<a href="{% url 'app:cyberlounge_dashboard' %}" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M133.66,34.34a8,8,0,0,0-11.32,0L40,116.69V216h64V152h48v64h64V116.69Z" opacity="0.2"/><line x1="16" y1="216" x2="240" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>
+									<span class="side-menu__label">Панель управления</span>
+								</a>
+							</li>
+							<li class="slide">
+								<a href="{% url 'app:shift_reports_list' %}" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Z"/></svg>
+									<span class="side-menu__label">Сменные отчёты</span>
+								</a>
+							</li>
+							<li class="slide has-sub">
+								<a href="javascript:void(0);" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu-doublemenu__icon" width="32" height="32" viewBox="0 0 256 256"><path d="M224,56V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"></path><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Z"/></svg>
+									<span class="side-menu__label">Ecommerce</span>
+									<i class="ri-arrow-right-s-line side-menu__angle"></i>
+								</a>
+								<ul class="slide-menu child2">
+									<li class="slide"><a href="{% url 'app:products' %}" class="side-menu__item">Products</a></li>
+									<li class="slide"><a href="{% url 'app:add_product' %}" class="side-menu__item">Add Product</a></li>
+									<li class="slide"><a href="{% url 'app:orders' %}" class="side-menu__item">Orders</a></li>
+									<li class="slide"><a href="{% url 'app:orders_details' %}" class="side-menu__item">Order Details</a></li>
+								</ul>
+							</li>
+							{% elif is_cyberlounge %}
+							<li class="slide">
+								<a href="{% url 'app:cyberlounge_dashboard' %}" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M133.66,34.34a8,8,0,0,0-11.32,0L40,116.69V216h64V152h48v64h64V116.69Z" opacity="0.2"/><line x1="16" y1="216" x2="240" y2="216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>
+									<span class="side-menu__label">Панель управления</span>
+								</a>
+							</li>
+							<li class="slide">
+								<a href="{% url 'app:shift_reports_list' %}" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Z"/></svg>
+									<span class="side-menu__label">Сменные отчёты</span>
+								</a>
+							</li>
+							{% elif is_marketplace %}
+							<li class="slide has-sub">
+								<a href="javascript:void(0);" class="side-menu__item">
+									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu-doublemenu__icon" width="32" height="32" viewBox="0 0 256 256"><path d="M224,56V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H216A8,8,0,0,1,224,56Z" opacity="0.2"></path><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Z"/></svg>
+									<span class="side-menu__label">Ecommerce</span>
+									<i class="ri-arrow-right-s-line side-menu__angle"></i>
+								</a>
+								<ul class="slide-menu child2">
+									<li class="slide"><a href="{% url 'app:products' %}" class="side-menu__item">Products</a></li>
+									<li class="slide"><a href="{% url 'app:add_product' %}" class="side-menu__item">Add Product</a></li>
+									<li class="slide"><a href="{% url 'app:orders' %}" class="side-menu__item">Orders</a></li>
+									<li class="slide"><a href="{% url 'app:orders_details' %}" class="side-menu__item">Order Details</a></li>
+								</ul>
+							</li>
+							{% else %}
 							<!-- Start::slide -->
 							<li class="slide has-sub">
 								<a href="javascript:void(0);" class="side-menu__item">
@@ -1048,6 +1102,7 @@
 								</ul>
 						</li>
 
+							{% endif %}
 
 						</ul>
 						<ul class="doublemenu_bottom-menu main-menu mb-0 border-top">
@@ -1070,10 +1125,13 @@
 							<!-- End::slide -->
 							<!-- Start::slide -->
 							<li class="slide">
-								<a href="sign-in-cover" class="side-menu__item">
-									<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M48,40H208a16,16,0,0,1,16,16V200a16,16,0,0,1-16,16H48a0,0,0,0,1,0,0V40A0,0,0,0,1,48,40Z" opacity="0.2"/><polyline points="112 40 48 40 48 216 112 216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="112" y1="128" x2="224" y2="128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="184 88 224 128 184 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>
-									<span class="side-menu__label">Logout</span>
-								</a>
+								<form method="post" action="{% url 'logout' %}" class="d-inline">
+									{% csrf_token %}
+									<button type="submit" class="side-menu__item border-0 bg-transparent w-100 text-start d-flex align-items-center gap-2">
+										<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 256 256"><rect width="256" height="256" fill="none"/><path d="M48,40H208a16,16,0,0,1,16,16V200a16,16,0,0,1-16,16H48a0,0,0,0,1,0,0V40A0,0,0,0,1,48,40Z" opacity="0.2"/><polyline points="112 40 48 40 48 216 112 216" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="112" y1="128" x2="224" y2="128" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><polyline points="184 88 224 128 184 168" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></svg>
+										<span class="side-menu__label">Logout</span>
+									</button>
+								</form>
 							</li>
 							<!-- End::slide -->
 							<!-- Start::slide -->

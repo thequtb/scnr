@@ -64,15 +64,19 @@ else
     exit 1
 fi
 
-# Wait for postgres, then migrate
+# Wait for postgres, ensure scenery DB exists (idempotent on existing volume)
 echo -e "${BLUE}Waiting for PostgreSQL...${NC}"
 sleep 8
+podman exec vyzor-scnr-dev-postgres psql -U postgres -d postgres -c "SELECT 1 FROM pg_database WHERE datname = 'scenery'" 2>/dev/null | grep -q 1 || \
+  podman exec vyzor-scnr-dev-postgres psql -U postgres -d postgres -c "CREATE DATABASE scenery;" 2>/dev/null || true
 echo -e "${BLUE}Running Django migrations...${NC}"
 if podman exec vyzor-scnr-dev-scnr python manage.py migrate --noinput 2>/dev/null; then
     echo -e "${GREEN}✓${NC} Migrations done"
 else
     echo -e "${YELLOW}⚠${NC} Migrations may have failed - check logs"
 fi
+# Ensure postgres password is 'postgres' so host-side c322-cli import (port 5433) works
+podman exec vyzor-scnr-dev-postgres psql -U postgres -d postgres -c "ALTER USER postgres PASSWORD 'postgres';" 2>/dev/null || true
 
 # Sync static files to repo dir (Nginx serves from here when using install-nginx-host.sh)
 STATIC_HOST="$REPO_ROOT/staticfiles"
@@ -101,5 +105,8 @@ echo "  Requires: nginx, certs at /etc/letsencrypt/live/zere.shop/"
 echo ""
 echo "Create admin user:"
 echo "  podman exec -it vyzor-scnr-dev-scnr python manage.py createsuperuser"
+echo ""
+echo "Import shift reports (c322-cli → daily_revenue, visible in scnr Shift Reports):"
+echo "  cd /path/to/c322-cli && ./scripts/import-to-scenery.sh /path/to/xlsb/dir"
 echo ""
 echo "Logs: podman logs -f vyzor-scnr-dev-scnr"

@@ -17,8 +17,8 @@ class Settings(BaseSettings):
     # OpenAI
     openai_api_key: str
 
-    # Database URL (Phoenix's database) - uses psycopg3 driver
-    db_url: str = "postgresql+psycopg://vyzor_phoenix:NkZnEQO8JGGk1PWXceRT6nfm@localhost/vyzor_phoenix_dev"
+    # Database URL (shared "scenery" DB for products, dashboard, c322 shift reports) - uses psycopg3 driver
+    db_url: str = "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/scenery"
 
     # Embedding model (using 3072 dims for better quality)
     # text-embedding-3-large provides better semantic understanding

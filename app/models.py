@@ -140,3 +140,74 @@ class OrderItem(models.Model):
     @property
     def line_total(self):
         return self.unit_price * self.quantity
+
+
+class ShiftReport(models.Model):
+    """Shift report - revenue and orders per shift. Cyberlounge sees subset of fields."""
+
+    SHIFT_TYPES = [
+        ("morning", "Morning"),
+        ("evening", "Evening"),
+        ("night", "Night"),
+    ]
+
+    date = models.DateField()
+    shift_type = models.CharField(max_length=50, choices=SHIFT_TYPES)
+    revenue = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
+    orders_count = models.IntegerField(default=0)
+    notes = models.TextField(blank=True, null=True)  # internal; hidden from Cyberlounge
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "shift_reports"
+        ordering = ["-date", "shift_type"]
+
+    def __str__(self):
+        return f"{self.date} {self.get_shift_type_display()}"
+
+
+class DailyRevenue(models.Model):
+    """
+    Unmanaged model for c322-cli's daily_revenue table (700+ shift reports).
+    Amounts are stored as integer cents (divide by 100 for display).
+    Same DB as scnr (postgres .../scenery) - c322-cli imports go here.
+    """
+
+    id = models.BigAutoField(primary_key=True)
+    sheet_name = models.CharField(max_length=255, unique=True)
+    shift_date = models.DateField()
+    shift_label = models.CharField(max_length=64, null=True, blank=True)
+    reported_total = models.IntegerField(default=0)  # cents
+    factual_total = models.IntegerField(default=0)  # cents
+    pc_revenue = models.IntegerField(default=0)  # cents
+    bar_revenue = models.IntegerField(default=0)  # cents
+    ps_sessions_total = models.IntegerField(default=0)  # cents
+
+    class Meta:
+        managed = False
+        db_table = "daily_revenue"
+        ordering = ["-shift_date", "shift_label"]
+
+    def __str__(self):
+        return f"{self.shift_date} {self.shift_label or self.sheet_name}"
+
+    @property
+    def reported_total_display(self):
+        return self.reported_total / 100
+
+    @property
+    def factual_total_display(self):
+        return self.factual_total / 100
+
+    @property
+    def pc_revenue_display(self):
+        return self.pc_revenue / 100
+
+    @property
+    def bar_revenue_display(self):
+        return self.bar_revenue / 100
+
+    @property
+    def ps_sessions_display(self):
+        return self.ps_sessions_total / 100

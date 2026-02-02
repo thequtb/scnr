@@ -1,0 +1,70 @@
+{% extends 'components/base.html' %}
+{% load static %}
+
+{% block content %}
+                    <div class="page-header-breadcrumb mb-3">
+                        <div class="d-flex align-center justify-content-between flex-wrap">
+                            <h1 class="page-title fw-medium fs-18 mb-0">Edit Product</h1>
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="{% url 'app:products' %}">Products</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Edit {{ product.name }}</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-8">
+                            <div class="card custom-card">
+                                <div class="card-header">
+                                    <div class="card-title">Product details</div>
+                                </div>
+                                <div class="card-body">
+                                    <form method="post" action="{% url 'app:product_edit' product.pk %}">
+                                        {% csrf_token %}
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_name">Name</label>
+                                                {{ form.name }}
+                                                {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_sku">SKU</label>
+                                                {{ form.sku }}
+                                                {% if form.sku.errors %}<div class="text-danger small">{{ form.sku.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="id_description">Description</label>
+                                                {{ form.description }}
+                                                {% if form.description.errors %}<div class="text-danger small">{{ form.description.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label" for="id_price">Price</label>
+                                                {{ form.price }}
+                                                {% if form.price.errors %}<div class="text-danger small">{{ form.price.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label" for="id_stock_quantity">Stock quantity</label>
+                                                {{ form.stock_quantity }}
+                                                {% if form.stock_quantity.errors %}<div class="text-danger small">{{ form.stock_quantity.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label" for="id_category">Category</label>
+                                                {{ form.category }}
+                                            </div>
+                                            <div class="col-12">
+                                                <div class="form-check">
+                                                    {{ form.active }}
+                                                    <label class="form-check-label" for="id_active">Active</label>
+                                                </div>
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-primary">Update Product</button>
+                                                <a href="{% url 'app:products' %}" class="btn btn-primary-light">Cancel</a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}
