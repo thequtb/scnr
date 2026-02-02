@@ -1,0 +1,161 @@
+# scnr (Django) development manifest - no Phoenix
+# Usage: podman play kube k8s/vyzor-scnr-dev.yaml
+#
+# Contains: PostgreSQL, scnr (Django), Scenery API, Scenery Bot
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vyzor-scnr-dev-config
+data:
+  DATABASE_URL: "postgres://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
+  SECRET_KEY: "devonly_secret_key_at_least_50_chars_long_for_development_use"
+  ALLOWED_HOSTS: "localhost,127.0.0.1,zere.shop"
+  INTERNAL_API_KEY: "dev-internal-api-key"
+  DELIVERY_AVAILABLE: "true"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vyzor-scnr-dev
+  labels:
+    app: vyzor-scnr-dev
+spec:
+  restartPolicy: Always
+  containers:
+    - name: postgres
+      image: docker.io/pgvector/pgvector:pg16
+      env:
+        - name: POSTGRES_USER
+          value: postgres
+        - name: POSTGRES_PASSWORD
+          value: postgres
+        - name: POSTGRES_DB
+          value: vyzor_phoenix_dev
+      ports:
+        - containerPort: 5432
+          hostPort: 5433
+          protocol: TCP
+      volumeMounts:
+        - name: postgres-data
+          mountPath: /var/lib/postgresql/data
+      resources:
+        limits:
+          memory: "512Mi"
+          cpu: "500m"
+
+    - name: scnr
+      image: localhost/vyzor-scnr:dev
+      ports:
+        - containerPort: 8080
+          hostPort: 8080
+          protocol: TCP
+      envFrom:
+        - configMapRef:
+            name: vyzor-scnr-dev-config
+      env:
+        - name: INTERNAL_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: INTERNAL_API_KEY
+      resources:
+        limits:
+          memory: "512Mi"
+          cpu: "500m"
+      readinessProbe:
+        httpGet:
+          path: /health/
+          port: 8080
+        initialDelaySeconds: 10
+        periodSeconds: 10
+      livenessProbe:
+        httpGet:
+          path: /health/
+          port: 8080
+        initialDelaySeconds: 20
+        periodSeconds: 20
+
+    - name: scenery
+      image: localhost/vyzor-scenery:dev
+      ports:
+        - containerPort: 8000
+          hostPort: 8000
+          protocol: TCP
+      env:
+        - name: DB_URL
+          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: OPENAI_API_KEY
+        - name: PORT
+          value: "8000"
+        - name: DJANGO_API_URL
+          value: "http://127.0.0.1:8080"
+        - name: DJANGO_INTERNAL_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: INTERNAL_API_KEY
+      resources:
+        limits:
+          memory: "512Mi"
+          cpu: "500m"
+      readinessProbe:
+        httpGet:
+          path: /health
+          port: 8000
+        initialDelaySeconds: 5
+        periodSeconds: 10
+      livenessProbe:
+        httpGet:
+          path: /health
+          port: 8000
+        initialDelaySeconds: 10
+        periodSeconds: 20
+
+    - name: scenery-bot
+      image: localhost/vyzor-scenery:dev
+      command: ["scenery-bot"]
+      env:
+        - name: DB_URL
+          value: "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/vyzor_phoenix_dev"
+        - name: OPENAI_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: OPENAI_API_KEY
+        - name: TELEGRAM_BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: TELEGRAM_BOT_TOKEN
+        - name: DJANGO_API_URL
+          value: "http://127.0.0.1:8080"
+        - name: DJANGO_INTERNAL_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: vyzor-phoenix-secrets
+              key: INTERNAL_API_KEY
+      resources:
+        limits:
+          memory: "256Mi"
+          cpu: "250m"
+
+  volumes:
+    - name: postgres-data
+      persistentVolumeClaim:
+        claimName: vyzor-phoenix-postgres-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: vyzor-phoenix-postgres-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

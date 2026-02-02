@@ -1,0 +1,13 @@
+#!/bin/sh
+# Certbot deploy hook: fix perms so nginx container (rootless Podman) can read certs.
+# Install: sudo cp etc/letsencrypt/renewal-hooks/deploy/01-fix-perms /etc/letsencrypt/renewal-hooks/deploy/
+#          sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/01-fix-perms
+
+for d in /etc/letsencrypt/live /etc/letsencrypt/archive \
+         /etc/letsencrypt/live/zere.shop /etc/letsencrypt/archive/zere.shop; do
+  [ -d "$d" ] && chmod 711 "$d"
+done
+# privkey is 0600 by default; container needs read
+for f in /etc/letsencrypt/archive/zere.shop/privkey*.pem; do
+  [ -f "$f" ] && chmod 644 "$f"
+done
