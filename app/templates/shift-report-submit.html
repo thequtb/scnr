@@ -1,0 +1,86 @@
+{% extends 'components/base.html' %}
+{% load static %}
+
+{% block content %}
+                    <div class="page-header-breadcrumb mb-3">
+                        <div class="d-flex align-center justify-content-between flex-wrap">
+                            <h1 class="page-title fw-medium fs-18 mb-0">Подать сменный отчёт</h1>
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="{% url 'app:cyberlounge_dashboard' %}">Панель управления</a></li>
+                                <li class="breadcrumb-item"><a href="{% url 'app:shift_report_submit' %}">Сменные отчёты</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Подать отчёт</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-8">
+                            <div class="card custom-card">
+                                <div class="card-header">
+                                    <div class="card-title">Данные смены</div>
+                                </div>
+                                <div class="card-body">
+                                    <form method="post" action="{% url 'app:shift_report_submit' %}">
+                                        {% csrf_token %}
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_date">{{ form.date.label }}</label>
+                                                {{ form.date }}
+                                                {% if form.date.errors %}<div class="text-danger small">{{ form.date.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_shift_type">{{ form.shift_type.label }}</label>
+                                                {{ form.shift_type }}
+                                                {% if form.shift_type.errors %}<div class="text-danger small">{{ form.shift_type.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_sheet_name">{{ form.sheet_name.label }}</label>
+                                                {{ form.sheet_name }}
+                                                {% if form.sheet_name.errors %}<div class="text-danger small">{{ form.sheet_name.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_shift_label">{{ form.shift_label.label }}</label>
+                                                {{ form.shift_label }}
+                                                {% if form.shift_label.errors %}<div class="text-danger small">{{ form.shift_label.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_reported_total">{{ form.reported_total.label }}</label>
+                                                {{ form.reported_total }}
+                                                {% if form.reported_total.errors %}<div class="text-danger small">{{ form.reported_total.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_factual_total">{{ form.factual_total.label }}</label>
+                                                {{ form.factual_total }}
+                                                {% if form.factual_total.errors %}<div class="text-danger small">{{ form.factual_total.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_pc_revenue">{{ form.pc_revenue.label }}</label>
+                                                {{ form.pc_revenue }}
+                                                {% if form.pc_revenue.errors %}<div class="text-danger small">{{ form.pc_revenue.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_bar_revenue">{{ form.bar_revenue.label }}</label>
+                                                {{ form.bar_revenue }}
+                                                {% if form.bar_revenue.errors %}<div class="text-danger small">{{ form.bar_revenue.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label" for="id_ps_sessions_total">{{ form.ps_sessions_total.label }}</label>
+                                                {{ form.ps_sessions_total }}
+                                                {% if form.ps_sessions_total.errors %}<div class="text-danger small">{{ form.ps_sessions_total.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-12">
+                                                <label class="form-label" for="id_notes">{{ form.notes.label }}</label>
+                                                {{ form.notes }}
+                                                {% if form.notes.errors %}<div class="text-danger small">{{ form.notes.errors }}</div>{% endif %}
+                                            </div>
+                                            <div class="col-12">
+                                                <button type="submit" class="btn btn-primary">Отправить</button>
+                                                <a href="{% url 'app:cyberlounge_dashboard' %}" class="btn btn-primary-light ms-2">Отмена</a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}

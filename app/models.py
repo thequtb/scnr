@@ -143,7 +143,7 @@ class OrderItem(models.Model):
 
 
 class ShiftReport(models.Model):
-    """Shift report - revenue and orders per shift. Cyberlounge sees subset of fields."""
+    """Shift report - all fields matching reports table (daily_revenue style)."""
 
     SHIFT_TYPES = [
         ("morning", "Morning"),
@@ -153,9 +153,18 @@ class ShiftReport(models.Model):
 
     date = models.DateField()
     shift_type = models.CharField(max_length=50, choices=SHIFT_TYPES)
+    sheet_name = models.CharField(max_length=255, blank=True)
+    shift_label = models.CharField(max_length=64, blank=True)
+    # Amounts in cents (integer), like daily_revenue
+    reported_total = models.IntegerField(default=0)
+    factual_total = models.IntegerField(default=0)
+    pc_revenue = models.IntegerField(default=0)
+    bar_revenue = models.IntegerField(default=0)
+    ps_sessions_total = models.IntegerField(default=0)
+    # Legacy/simple fields
     revenue = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal("0"))
     orders_count = models.IntegerField(default=0)
-    notes = models.TextField(blank=True, null=True)  # internal; hidden from Cyberlounge
+    notes = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -164,7 +173,27 @@ class ShiftReport(models.Model):
         ordering = ["-date", "shift_type"]
 
     def __str__(self):
-        return f"{self.date} {self.get_shift_type_display()}"
+        return f"{self.date} {self.shift_label or self.get_shift_type_display()}"
+
+    @property
+    def reported_total_display(self):
+        return self.reported_total / 100
+
+    @property
+    def factual_total_display(self):
+        return self.factual_total / 100
+
+    @property
+    def pc_revenue_display(self):
+        return self.pc_revenue / 100
+
+    @property
+    def bar_revenue_display(self):
+        return self.bar_revenue / 100
+
+    @property
+    def ps_sessions_display(self):
+        return self.ps_sessions_total / 100
 
 
 class DailyRevenue(models.Model):

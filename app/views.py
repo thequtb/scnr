@@ -138,28 +138,6 @@ def _daily_revenue_table_exists():
 
 
 @require_cyberlounge
-def shift_reports_list(request):
-    """List shift reports from c322 daily_revenue (or ShiftReport fallback)."""
-    show_notes = request.user.is_staff or request.user.is_superuser
-    use_daily_revenue = _daily_revenue_table_exists()
-    if use_daily_revenue:
-        reports = list(DailyRevenue.objects.all()[:1000])
-        context = {
-            "reports": reports,
-            "show_notes": show_notes,
-            "use_daily_revenue": True,
-        }
-    else:
-        reports = ShiftReport.objects.all()[:200]
-        context = {
-            "reports": reports,
-            "show_notes": show_notes,
-            "use_daily_revenue": False,
-        }
-    return render(request, "shift-reports-list.html", context)
-
-
-@require_cyberlounge
 def shift_report_detail(request, pk):
     """Detail of a shift report (DailyRevenue or ShiftReport)."""
     if _daily_revenue_table_exists():
@@ -175,6 +153,37 @@ def shift_report_detail(request, pk):
         "use_daily_revenue": use_daily_revenue,
     }
     return render(request, "shift-report-detail.html", context)
+
+
+@require_cyberlounge
+def shift_reports_application(request):
+    """Shift report application page: full table with all fields from reports table."""
+    show_notes = request.user.is_staff or request.user.is_superuser
+    use_daily_revenue = _daily_revenue_table_exists()
+    if use_daily_revenue:
+        reports = list(DailyRevenue.objects.all()[:1000])
+    else:
+        reports = ShiftReport.objects.all()[:200]
+    context = {
+        "reports": reports,
+        "show_notes": show_notes,
+        "use_daily_revenue": use_daily_revenue,
+    }
+    return render(request, "shift-reports-application.html", context)
+
+
+@require_cyberlounge
+def shift_report_submit(request):
+    """Page to submit a new shift report (form with all fields from shift_reports table)."""
+    from .forms import ShiftReportForm
+    if request.method == "POST":
+        form = ShiftReportForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("app:shift_report_submit")
+    else:
+        form = ShiftReportForm()
+    return render(request, "shift-report-submit.html", {"form": form})
 
 
 @login_required

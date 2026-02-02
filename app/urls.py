@@ -1,5 +1,7 @@
-from . import views
+from django.shortcuts import redirect
 from django.urls import path
+
+from . import views
 
 app_name = 'app'
 
@@ -7,7 +9,9 @@ urlpatterns = [
     path('', views.root_redirect, name='root_redirect'),  # redirect from /
     path('dashboard/', views.role_redirect, name='role_redirect'),
     path('cyberlounge/', views.cyberlounge_dashboard, name='cyberlounge_dashboard'),
-    path('shift-reports/', views.shift_reports_list, name='shift_reports_list'),
+    path('shift-reports/', lambda r: redirect('app:shift_report_submit'), name='shift_reports_list'),
+    path('shift-reports/submit/', views.shift_report_submit, name='shift_report_submit'),
+    path('shift-reports/application/', views.shift_reports_application, name='shift_reports_application'),
     path('shift-reports/<int:pk>/', views.shift_report_detail, name='shift_report_detail'),
     path('index', views.index, name='index'),
     path('accordions-collpase', views.accordions_collpase, name='accordions_collpase'),

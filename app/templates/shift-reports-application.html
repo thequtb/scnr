@@ -1,0 +1,103 @@
+{% extends 'components/base.html' %}
+{% load static %}
+
+{% block content %}
+                    <div class="page-header-breadcrumb mb-3">
+                        <div class="d-flex align-center justify-content-between flex-wrap">
+                            <h1 class="page-title fw-medium fs-18 mb-0">Сменные отчёты — все поля</h1>
+                            <ol class="breadcrumb mb-0">
+                                <li class="breadcrumb-item"><a href="{% url 'app:cyberlounge_dashboard' %}">Панель управления</a></li>
+                                <li class="breadcrumb-item"><a href="{% url 'app:shift_reports_list' %}">Сменные отчёты</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">Все поля</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card custom-card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span class="card-title">Таблица отчётов (все колонки)</span>
+                                    <a href="{% url 'app:shift_report_submit' %}" class="btn btn-sm btn-primary-light">К форме</a>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        {% if use_daily_revenue %}
+                                        <table class="table table-hover table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>id</th>
+                                                    <th>sheet_name</th>
+                                                    <th>shift_date</th>
+                                                    <th>shift_label</th>
+                                                    <th>reported_total</th>
+                                                    <th>factual_total</th>
+                                                    <th>pc_revenue</th>
+                                                    <th>bar_revenue</th>
+                                                    <th>ps_sessions_total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for report in reports %}
+                                                <tr>
+                                                    <td>{{ report.id }}</td>
+                                                    <td>{{ report.sheet_name }}</td>
+                                                    <td>{{ report.shift_date|date:"Y-m-d" }}</td>
+                                                    <td>{{ report.shift_label|default:"—" }}</td>
+                                                    <td>₸{{ report.reported_total_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.factual_total_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.pc_revenue_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.bar_revenue_display|floatformat:0 }}</td>
+                                                    <td>{{ report.ps_sessions_display|floatformat:0 }}</td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr><td colspan="9" class="text-muted text-center">Нет данных.</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        {% else %}
+                                        <table class="table table-hover table-bordered">
+                                            <thead>
+                                                <tr>
+                                                    <th>id</th>
+                                                    <th>sheet_name</th>
+                                                    <th>date</th>
+                                                    <th>shift_label</th>
+                                                    <th>reported_total</th>
+                                                    <th>factual_total</th>
+                                                    <th>pc_revenue</th>
+                                                    <th>bar_revenue</th>
+                                                    <th>ps_sessions_total</th>
+                                                    {% if show_notes %}<th>notes</th>{% endif %}
+                                                    <th>created_at</th>
+                                                    <th>updated_at</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for report in reports %}
+                                                <tr>
+                                                    <td>{{ report.id }}</td>
+                                                    <td>{{ report.sheet_name|default:"—" }}</td>
+                                                    <td>{{ report.date|date:"Y-m-d" }}</td>
+                                                    <td>{{ report.shift_label|default:report.get_shift_type_display|default:"—" }}</td>
+                                                    <td>₸{{ report.reported_total_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.factual_total_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.pc_revenue_display|floatformat:0 }}</td>
+                                                    <td>₸{{ report.bar_revenue_display|floatformat:0 }}</td>
+                                                    <td>{{ report.ps_sessions_display|floatformat:0 }}</td>
+                                                    {% if show_notes %}<td>{{ report.notes|default:"—" }}</td>{% endif %}
+                                                    <td>{{ report.created_at|date:"Y-m-d H:i" }}</td>
+                                                    <td>{{ report.updated_at|date:"Y-m-d H:i" }}</td>
+                                                </tr>
+                                                {% empty %}
+                                                <tr><td colspan="{% if show_notes %}12{% else %}11{% endif %}" class="text-muted text-center">Нет данных.</td></tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+{% endblock %}

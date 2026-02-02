@@ -7,7 +7,7 @@
                             <h1 class="page-title fw-medium fs-18 mb-0">Сменный отчёт</h1>
                             <ol class="breadcrumb mb-0">
                                 <li class="breadcrumb-item"><a href="{% url 'app:cyberlounge_dashboard' %}">Панель управления</a></li>
-                                <li class="breadcrumb-item"><a href="{% url 'app:shift_reports_list' %}">Сменные отчёты</a></li>
+                                <li class="breadcrumb-item"><a href="{% url 'app:shift_report_submit' %}">Сменные отчёты</a></li>
                                 <li class="breadcrumb-item active" aria-current="page">{% if use_daily_revenue %}{{ report.shift_date|date:"Y-m-d" }} {{ report.shift_label|default:report.sheet_name }}{% else %}{{ report.date|date:"Y-m-d" }} {{ report.get_shift_type_display }}{% endif %}</li>
                             </ol>
                         </div>
@@ -46,20 +46,30 @@
                                         <dt class="col-sm-3">Дата</dt>
                                         <dd class="col-sm-9">{{ report.date|date:"Y-m-d" }}</dd>
                                         <dt class="col-sm-3">Смена</dt>
-                                        <dd class="col-sm-9">{{ report.get_shift_type_display }}</dd>
-                                        <dt class="col-sm-3">Выручка</dt>
-                                        <dd class="col-sm-9">₸{{ report.revenue|floatformat:0 }}</dd>
-                                        <dt class="col-sm-3">Заказы</dt>
-                                        <dd class="col-sm-9">{{ report.orders_count }}</dd>
-                                        {% if show_notes %}
+                                        <dd class="col-sm-9">{{ report.shift_label|default:report.get_shift_type_display|default:"—" }}</dd>
+                                        <dt class="col-sm-3">Заявленная сумма</dt>
+                                        <dd class="col-sm-9">₸{{ report.reported_total_display|floatformat:0 }}</dd>
+                                        <dt class="col-sm-3">Фактическая сумма</dt>
+                                        <dd class="col-sm-9">₸{{ report.factual_total_display|floatformat:0 }}</dd>
+                                        <dt class="col-sm-3">Выручка ПК</dt>
+                                        <dd class="col-sm-9">₸{{ report.pc_revenue_display|floatformat:0 }}</dd>
+                                        <dt class="col-sm-3">Выручка бара</dt>
+                                        <dd class="col-sm-9">₸{{ report.bar_revenue_display|floatformat:0 }}</dd>
+                                        <dt class="col-sm-3">Всего сеансов PS</dt>
+                                        <dd class="col-sm-9">{{ report.ps_sessions_display|floatformat:0 }}</dd>
+                                        {% if report.sheet_name %}
+                                        <dt class="col-sm-3">Имя листа</dt>
+                                        <dd class="col-sm-9">{{ report.sheet_name }}</dd>
+                                        {% endif %}
+                                        {% if show_notes and report.notes %}
                                         <dt class="col-sm-3">Заметки</dt>
-                                        <dd class="col-sm-9">{{ report.notes|default:"—" }}</dd>
+                                        <dd class="col-sm-9">{{ report.notes }}</dd>
                                         {% endif %}
                                     </dl>
                                     {% endif %}
                                 </div>
                                 <div class="card-footer">
-                                    <a href="{% url 'app:shift_reports_list' %}" class="btn btn-primary-light">Назад к списку</a>
+                                    <a href="{% url 'app:shift_report_submit' %}" class="btn btn-primary-light">К форме отчёта</a>
                                 </div>
                             </div>
                         </div>
